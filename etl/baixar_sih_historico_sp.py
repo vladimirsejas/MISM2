@@ -41,7 +41,7 @@ ESPERA_INICIAL = 10
 RAIZ_PROJETO = Path(__file__).resolve().parents[1]
 PASTA_SAIDA = RAIZ_PROJETO / "dados" / "sih_historico_sp"
 PASTA_TEMP = PASTA_SAIDA / "_temporarios"
-PADRAO_ARQUIVO = re.compile(r"^RDSP(?P<ano>\\d{2})(?P<mes>\\d{2})", re.I)
+PADRAO_ARQUIVO = re.compile(r"^RDSP(?P<ano>\d{2})(?P<mes>\d{2})", re.I)
 
 
 def nome_arquivo(arquivo) -> str:
@@ -100,7 +100,7 @@ async def tentar_n_vezes(descricao, operacao):
             detalhe = f"{type(erro).__name__}: {erro}"
             print(f"  Falha em {descricao}, tentativa {tentativa}/{TENTATIVAS}: {detalhe}")
             if tentativa == TENTATIVAS:
-                return None, detalhe + "\\n" + traceback.format_exc(limit=3)
+                return None, detalhe + "\n" + traceback.format_exc(limit=3)
             await asyncio.sleep(espera)
             espera *= 2
     return None, "falha sem detalhe"
@@ -168,10 +168,10 @@ async def executar(ano_inicial: int, ano_final: int, pysus_cls=None) -> int:
         for ano in range(ano_inicial, ano_final + 1):
             pendentes = [m for m in range(1, 13) if not mes_concluido(ano, m)]
             if not pendentes:
-                print(f"\\n{ano}: 12 competências já concluídas.")
+                print(f"\n{ano}: 12 competências já concluídas.")
                 continue
 
-            print(f"\\nConsultando SIH/RD de SP: {ano}")
+            print(f"\nConsultando SIH/RD de SP: {ano}")
             arquivos, erro = await tentar_n_vezes(
                 f"consulta {ano}",
                 lambda: cliente.query(
@@ -250,7 +250,7 @@ async def executar(ano_inicial: int, ano_final: int, pysus_cls=None) -> int:
                     falhas.append((ano, mes, f"{type(erro_gravacao).__name__}: {erro_gravacao}"))
                     print(f"  {ano}/{mes:02d}: ERRO ao gravar: {erro_gravacao}")
 
-    print("\\n" + "=" * 68)
+    print("\n" + "=" * 68)
     print("RESUMO DA EXTRAÇÃO HISTÓRICA SIH/SP")
     print(f"Intervalo solicitado: {ano_inicial}-{ano_final}")
     print(f"Novas competências gravadas: {total_meses_novos}")
@@ -260,10 +260,10 @@ async def executar(ano_inicial: int, ano_final: int, pysus_cls=None) -> int:
     print(f"Destino: {PASTA_SAIDA}")
 
     if ausentes_na_fonte:
-        print("\\nNão listadas pela fonte:")
+        print("\nNão listadas pela fonte:")
         print(", ".join(f"{a}/{m:02d}" for a, m in ausentes_na_fonte))
     if falhas:
-        print("\\nFalhas que precisam de nova tentativa:")
+        print("\nFalhas que precisam de nova tentativa:")
         for ano, mes, motivo in falhas:
             competencia = f"{ano}/{mes:02d}" if mes else str(ano)
             print(f"  {competencia}: {motivo.splitlines()[0]}")
