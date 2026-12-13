@@ -37,3 +37,6 @@ carga_resultado.txt
 
 # banco local (SQLite, CNES e arquivos grandes): nunca vai para o GitHub nem para o Zenodo
 banco/
+
+# Base SIH/RD histórica e produtos locais da análise de regionalização (não versionar)
+dados/sih_historico_sp/
